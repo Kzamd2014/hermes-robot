@@ -35,6 +35,22 @@ using one on the robot has not been tested.
 Paired and working 2026-11-01: voice in, Gemini reply, spoken reply. Only device
 approved: `hg-36ec5ef6ebb8cb59`.
 
+Switched to DeepSeek 2026-11-02 (`provider: deepseek`, `deepseek-v4-pro`; the
+account's models are `deepseek-flash` and `deepseek-v4-pro`). Voice transcripts and
+Hermes context now go to DeepSeek's servers in China; audio stays local. The key is
+`DEEPSEEK_API_KEY` in `/home/hermes/.hermes/.env` and must start with `sk-`. The model
+has no live data: the robot has no web tool. Lessons from the switch:
+
+- After a 401 or 402, Hermes marks the key exhausted in `auth.json`, and a restart
+  does not clear it. Run `sudo -u hermes -H /home/hermes/app/.venv/bin/hermes auth
+  reset deepseek`, then restart the gateway so it reloads the status.
+- DeepSeek is prepaid. An empty balance gives `402 Insufficient Balance`, and the
+  robot says the request was not processed.
+- `sudo systemctl restart hermes-gateway` can hang in `deactivating` for the full
+  90 s stop timeout before it comes back. Wait it out.
+- After a gateway restart, the robot may not reconnect by itself, so power-cycle it.
+  If that fails, toggle ChromeOS port forwarding for 8765.
+
 Speech packages must go in Hermes's managed runtime under `~/.hermes/installs/`, so
 use `hermes tools post-setup faster_whisper` and `piper`. `uv sync` extras in
 `/home/hermes/app` are not what the gateway loads. Test speech through
