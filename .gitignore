@@ -1,0 +1,13 @@
+# Never commit: the factory flash dump may hold Wi-Fi passwords and credentials.
+backup/
+*.bin
+*.bin.sha256
+
+# Secrets
+.env
+.env.*
+
+# Large or re-downloadable
+.venv/
+vendor/
+firmware/
