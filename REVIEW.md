@@ -25,6 +25,7 @@ Hermes defaults gave the robot 54 tools, including `terminal`, `execute_code`,
 `platform_toolsets.gadget` is now only `gadget`, `memory`, `session_search` and
 `todo`. Calling disabled tools through the `tool_call` bridge was tested and
 refused. Adding `web` or any other toolset widens this, so review it first.
+On 2026-11-02 `search` was added after review; see "Web search (2026-11-02)".
 Slash commands are limited too. `allow_admin_from` is set to a placeholder no
 device matches, so the robot gets only `/new`, `/stop`, `/help` and `/whoami`.
 `/yolo`, `/update`, `/restart`, `/login` and `/model` were tested and denied.
@@ -200,6 +201,29 @@ Still open:
   Plugin and firmware are still v0.4.1. BOOT still only answers yes, so
   finding 1 stands. After any Hermes update, re-check the robot toolsets, that
   `/yolo` and admin commands stay denied, and that the new webapp is off.
+
+## Web search (2026-11-02)
+
+Added at the user's request so the robot can answer questions about current
+events.
+
+- **Toolset:** `search` added to `platform_toolsets.gadget`, giving `web_search`
+  only. The wider `web` toolset was not added, so the robot cannot fetch
+  arbitrary pages with `web_extract`.
+- **Provider:** Brave Search (`web.search_backend: brave-free`, bundled
+  `web-brave-free` plugin, free tier of 2,000 queries a month). It needs no new
+  packages. The key is `BRAVE_SEARCH_API_KEY` in `/home/hermes/.hermes/.env`.
+  The old `GOOGLE_API_KEY` was removed from that file.
+- **Risk:** search snippets are untrusted web text that reaches the model, so a
+  page could try prompt injection. With the robot's tools, the worst case is a
+  bad memory or todo entry, or private details leaking into a search query sent
+  to Brave. Search queries also go to Brave. Clear suspicious memories if
+  replies start acting oddly.
+- **Key handling:** the first Brave key was exposed during setup and was
+  replaced. Inspect `.env` by variable name and value length only; never
+  `source` it or print it.
+- **Undo:** remove `search` and the `web:` block from `config.yaml` (backup at
+  `config.yaml.bak-20261102-search`), then restart the gateway.
 
 ## This machine
 
