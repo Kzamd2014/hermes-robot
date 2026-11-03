@@ -165,6 +165,42 @@ untested.
 - Attestation proves where the firmware was built, not that its source is safe.
 - Hermes Agent itself was not reviewed. Not tested on hardware.
 
+## Re-check and hardening (2026-11-02)
+
+Read-only security and health re-checks, plus an upstream release check.
+Everything was working: robot connected, no DeepSeek 401/402 since the 17:12
+restart, and the robot toolsets still exactly `gadget`, `memory`,
+`session_search`, `todo`, with no device as admin.
+
+Changes made:
+
+- **Service hardened.** `hermes-gateway.service` adds `ProtectHome=read-only`,
+  `UMask=0077`, syscall and address-family filters, and namespace, clock,
+  hostname, kernel-log and `/proc` protections. `/home/hermes/app` is now
+  read-only inside the service, so the agent can't rewrite its own code.
+  `systemd-analyze security` exposure went from 4.9 to 1.6. The old unit is
+  at `/etc/systemd/system/hermes-gateway.service.bak-20261102`. A restart takes
+  about 90 seconds to stop, which is normal.
+- **No login shell for `hermes`.** It is now `/usr/sbin/nologin`. Use
+  `sudo -u hermes -H <command>` or `sudo -u hermes -s /bin/bash`; `sudo -iu hermes`
+  no longer works.
+- **Factory backup** is now mode 400.
+
+Still open:
+
+- **Port 8765 is open to the LAN.** The gateway listens on `0.0.0.0:8765` and
+  ChromeOS forwarding exposes it to the network over plain `ws://`. Turn the
+  forward on only while using the robot.
+- **SQLite 3.50.4 WAL-reset warning.** Harmless: Hermes falls back to
+  `journal_mode=DELETE`. Fixing it needs a newer `uv` (installed 0.11.8) for a
+  Python with SQLite 3.51.3+, then a venv rebuild. Left until the next Hermes
+  upgrade.
+- **Upstream (checked 2026-11-02).** Hermes Agent v0.22.6 is out but is an
+  uncurated, unsigned roll-up with no security advisory; wait for v0.23.0.
+  Plugin and firmware are still v0.4.1. BOOT still only answers yes, so
+  finding 1 stands. After any Hermes update, re-check the robot toolsets, that
+  `/yolo` and admin commands stay denied, and that the new webapp is off.
+
 ## This machine
 
 - Looks like ChromeOS Linux (Crostini). The robot can't reach the container
