@@ -10,18 +10,37 @@ WorkingDirectory=/home/hermes
 ExecStart=/home/hermes/app/.venv/bin/hermes gateway run --replace
 Restart=on-failure
 RestartSec=5
-NoNewPrivileges=yes
+UMask=0077
+
+# Filesystem: only Hermes's state dir is writable; its own code is read-only.
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/hermes
+ReadOnlyPaths=/home/hermes/app
+InaccessiblePaths=/home/kzamd22
 PrivateTmp=yes
 PrivateDevices=yes
-ProtectSystem=strict
-ReadWritePaths=/home/hermes
-InaccessiblePaths=/home/kzamd22
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectControlGroups=yes
+
+# Privileges
+NoNewPrivileges=yes
+CapabilityBoundingSet=
 RestrictSUIDSGID=yes
 LockPersonality=yes
-CapabilityBoundingSet=
+RestrictRealtime=yes
+RestrictNamespaces=yes
+
+# Kernel and system
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 
 [Install]
 WantedBy=multi-user.target
